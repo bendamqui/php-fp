@@ -1,34 +1,46 @@
 <?php
 
 namespace Bendamqui\Fp;
+use Closure;
 
 /**
- * Apply functions from left to right.
+ * Pipe functions into a new function.
  *
- * @param \Closure ...$fns
- * @return \Closure
+ * @param list<callable> $fns
+ * @return Closure
  */
-function pipe(\Closure ...$fns): \Closure
+function flow(callable ...$fns): Closure
 {
-    return function ($initial = null) use ($fns) {
-        return array_reduce($fns, function ($acc, $fn) {
-            return $fn($acc);
-        }, $initial);
-    };
+    return fn(mixed $initial = null) => array_reduce(
+        $fns,
+        fn($arg, $fn) => $fn($arg),
+        $initial
+    );
 }
 
 /**
- * Apply functions from right to left.
- *
- * @param \Closure ...$fns
- * @return \Closure
+ * Pipe a value through functions
+ * @param mixed $value
+ * @param list<callable> $fns
+ * @return mixed
  */
-function compose(\Closure ...$fns)
+function pipe(mixed $value, ...$fns): mixed {
+    return flow(...$fns)($value);
+}
+
+
+/**
+ * Compose functions into a new function.
+ *
+ * @param list<callable> $fns
+ * @return Closure
+ */
+function compose(callable ...$fns): Closure
 {
-    return function ($initial = null) use ($fns) {
-        return array_reduce(array_reverse($fns), function ($acc, $fn) {
-            return $fn($acc);
-        }, $initial);
-    };
+    return fn(mixed $initial) => array_reduce(
+        array_reverse($fns),
+        fn($arg, $fn) => $fn($arg),
+        $initial
+    );
 }
 

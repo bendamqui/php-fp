@@ -3,17 +3,31 @@
 namespace Test;
 
 use PHPUnit\Framework\TestCase;
+use Closure;
 
 use function Bendamqui\Fp\{
-    pipe,
-    compose
+    flow,
+    compose,
+    pipe
 };
 
 class FpTest extends TestCase
 {
-    public function testPipeAppliesMultipleFunctions()
+    public function testPipePassValueTroughFns()
     {
-        $result = pipe(
+        $this->assertEquals(
+            12,
+            pipe(3, $this->add(3), $this->multiply(2))
+        );
+    }
+
+    public function testFlowReturnAClosure() {
+        $this->assertInstanceOf(Closure::class, flow($this->add(1)));
+    }
+
+    public function testFlowAppliesMultipleFunctions()
+    {
+        $result = flow(
             $this->add(0),
             $this->add(1)
         )(2);
@@ -29,9 +43,9 @@ class FpTest extends TestCase
         $this->assertEquals(3, $result);
     }
 
-    public function testPipeAppliesFunctionsFromLeftToRight()
+    public function testFlowAppliesFunctionsFromLeftToRight()
     {
-        $result = pipe(
+        $result = flow(
           $this->add(1),
           $this->multiply(0),
           $this->add(1),
@@ -55,23 +69,19 @@ class FpTest extends TestCase
 
     /**
      * @param int $x
-     * @return \Closure
+     * @return Closure
      */
-    public function add(int $x)
+    public function add(int $x): Closure
     {
-        return function (int $y) use ($x): int {
-            return $x + $y;
-        };
+        return fn(int $y) => $x + $y;
     }
 
     /**
      * @param int $x
-     * @return \Closure
+     * @return Closure
      */
-    public function multiply(int $x)
+    public function multiply(int $x): Closure
     {
-        return function (int $y) use ($x): int {
-            return $x * $y;
-        };
+        return fn(int $y) => $x * $y;
     }
 }
