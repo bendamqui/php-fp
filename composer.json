@@ -1,5 +1,6 @@
 {
     "name": "bendamqui/fp",
+    "version": "2.0",
     "type": "library",
     "license": "MIT",
     "description": "Functional programming utils.",
