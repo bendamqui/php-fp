@@ -4,26 +4,28 @@
 
 ## Functions
 
-### pipe(\Closure ...$fns)(mixed $initialValue = null)
-Apply functions to initial value from left to right.
+### flow(callable ...$fns): Closure
+Pipe functions into a new function, applying them from left to right.
 
-````php
-function add($x) {
-    return function($y) use ($x) {
-        return $x + $y;
-    };
-}
-pipe(add(1), add(2), add(4))(0); // => 7
-````
+```php
+$add = fn($x) => fn($y) => $x + $y;
+$fn = flow($add(1), $add(2), $add(4));
+$fn(0); // => 7
+```
 
-### compose(\Closure ...$fns)(mixed $initialValue = null)
-Apply functions to initial value from right to left.
+### pipe(mixed $value, callable ...$fns): mixed
+Pipe a value through functions from left to right.
 
-````php
-function add($x) {
-    return function($y) use ($x) {
-        return $x + $y;
-    };
-}
-compose(add(1), add(2), add(3))(0); // => 6
-````
+```php
+$add = fn($x) => fn($y) => $x + $y;
+pipe(0, $add(1), $add(2), $add(4)); // => 7
+```
+
+### compose(callable ...$fns): Closure
+Compose functions into a new function, applying them from right to left.
+
+```php
+$add = fn($x) => fn($y) => $x + $y;
+$fn = compose($add(1), $add(2), $add(3));
+$fn(0); // => 6
+```

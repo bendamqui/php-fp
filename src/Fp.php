@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Bendamqui\Fp;
 use Closure;
 
@@ -24,7 +26,7 @@ function flow(callable ...$fns): Closure
  * @param list<callable> $fns
  * @return mixed
  */
-function pipe(mixed $value, ...$fns): mixed {
+function pipe(mixed $value, callable ...$fns): mixed {
     return flow(...$fns)($value);
 }
 
@@ -37,7 +39,7 @@ function pipe(mixed $value, ...$fns): mixed {
  */
 function compose(callable ...$fns): Closure
 {
-    return fn(mixed $initial) => array_reduce(
+    return fn(mixed $initial = null) => array_reduce(
         array_reverse($fns),
         fn($arg, $fn) => $fn($arg),
         $initial
